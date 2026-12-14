@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 
-const DEMO_DB_PATH = path.join(process.cwd(), "public", "demo_db.json");
+// Outside public/ so it is never served to visitors: it holds client names and phone numbers.
+const DEMO_DB_PATH = path.join(process.cwd(), ".data", "demo_db.json");
 
 export interface DemoDB {
   availability_slots: DemoAvailabilitySlot[];

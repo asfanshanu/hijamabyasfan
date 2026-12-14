@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import AdminSidebar from "@/components/admin-sidebar";
+import { isUsingDemo } from "@/lib/actions/db";
 
 export default async function AdminDashboardLayout({
   children,
@@ -9,7 +10,8 @@ export default async function AdminDashboardLayout({
   children: React.ReactNode;
 }) {
   const cookieStore = await cookies();
-  const isDemo = cookieStore.get("demo_admin_session")?.value === "true";
+  // The demo cookie only counts when no real database is connected; anyone can set a cookie.
+  const isDemo = isUsingDemo() && cookieStore.get("demo_admin_session")?.value === "true";
 
   if (!isDemo) {
     try {
@@ -31,12 +33,9 @@ export default async function AdminDashboardLayout({
   }
 
   return (
-    <div className="flex h-screen bg-muted/30 overflow-hidden w-full">
-      {/* Admin Sidebar Navigation */}
+    <div className="flex min-h-screen w-full flex-col bg-ivory md:h-screen md:flex-row md:overflow-hidden">
       <AdminSidebar />
-
-      {/* Dynamic Subpages Panel */}
-      <div className="flex-1 flex flex-col overflow-y-auto bg-[#FAF9F5]">
+      <div className="flex flex-1 flex-col md:overflow-y-auto">
         {children}
       </div>
     </div>
