@@ -102,7 +102,7 @@ export default function AdminCertification() {
       
       {/* Header */}
       <div className="flex flex-col space-y-2 border-b border-border/60 pb-6">
-        <h1 className="text-3xl font-serif text-deep-olive">Certification Management</h1>
+        <h1 className="text-3xl font-serif text-deep-olive">Certificate</h1>
         <p className="text-sm text-foreground/70">
           Verify and update the professional certificate details displayed in the landing page trust section.
         </p>
@@ -117,7 +117,7 @@ export default function AdminCertification() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 max-w-4xl">
+        <div className="rounded-xl bg-sand border border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink max-w-4xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>

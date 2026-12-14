@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { hasSupabaseConfig } from "@/lib/supabase/config";
 
 // Outside public/ so it is never served to visitors: it holds client names and phone numbers.
 const DEMO_DB_PATH = path.join(process.cwd(), ".data", "demo_db.json");
@@ -183,6 +184,5 @@ export function writeDemoDB(db: DemoDB) {
 }
 
 export function isUsingDemo(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  return url.includes("placeholder") || !url;
+  return !hasSupabaseConfig || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").includes("placeholder");
 }

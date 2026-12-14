@@ -2,40 +2,25 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig, hasSupabaseConfig } from "@/lib/supabase/config";
 
-export const createClient = (request: NextRequest) => {
-  // Create an unmodified response
-  let supabaseResponse = NextResponse.next({
-    request: {
-      headers: request.headers,
+// Refreshes the admin's Supabase session on each request so it doesn't expire after an hour.
+export async function updateSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  if (!hasSupabaseConfig) return response;
+
+  const { supabaseUrl, supabaseKey } = getSupabaseConfig();
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
     },
   });
 
-  if (!hasSupabaseConfig) {
-    return supabaseResponse;
-  }
-
-  const { supabaseUrl, supabaseKey } = getSupabaseConfig();
-
-  void createServerClient(
-    supabaseUrl,
-    supabaseKey,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          supabaseResponse = NextResponse.next({
-            request,
-          });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          );
-        },
-      },
-    },
-  );
-
-  return supabaseResponse;
-};
+  await supabase.auth.getUser();
+  return response;
+}
