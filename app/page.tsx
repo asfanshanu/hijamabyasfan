@@ -1,87 +1,51 @@
 import Navbar from "@/components/sections/Navbar";
 import Hero from "@/components/sections/Hero";
-import TrustIndicators from "@/components/sections/TrustIndicators";
 import About from "@/components/sections/About";
-import UnderstandingCupping from "@/components/sections/UnderstandingCupping";
-import SessionProcess from "@/components/sections/SessionProcess";
-import Services from "@/components/sections/Services";
-import HygieneCare from "@/components/sections/HygieneCare";
-import Certification from "@/components/sections/Certification";
-import Booking from "@/components/sections/Booking";
+import Practice from "@/components/sections/Practice";
+import Visit from "@/components/sections/Visit";
 import Faq from "@/components/sections/Faq";
-import Contact from "@/components/sections/Contact";
+import Booking from "@/components/sections/Booking";
 import Footer from "@/components/sections/Footer";
 import { getPublicAvailableSlots, requestAppointment } from "@/lib/actions/appointments";
-import { 
-  getAdminServices, 
-  getAdminFaqs, 
-  getAdminCertifications, 
-  getAdminSiteSettings 
-} from "@/lib/actions/settings";
+import { getAdminFaqs, getAdminCertifications, getAdminSiteSettings } from "@/lib/actions/settings";
 
-// These values are fetched from Supabase at request time and must not be
-// resolved while Next.js is generating static pages during the production build.
+// Fetched from Supabase at request time, not during the static build.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const slots = await getPublicAvailableSlots();
-  
-  // Retrieve dynamic site data from DB (Supabase / local JSON fallback)
-  const services = await getAdminServices();
-  const faqs = await getAdminFaqs();
-  const certification = await getAdminCertifications();
-  
-  const siteSettingsRaw = await getAdminSiteSettings();
-  const siteSettings = siteSettingsRaw ? {
-    phone: siteSettingsRaw.phone || "+91 98765 43210",
-    whatsapp: siteSettingsRaw.whatsapp || "919876543210",
-    email: siteSettingsRaw.email || "asfan@example.com",
-    location: siteSettingsRaw.location || "Shirur, Karnataka, India",
-  } : undefined;
+  const [slots, faqs, certification, settings] = await Promise.all([
+    getPublicAvailableSlots(),
+    getAdminFaqs(),
+    getAdminCertifications(),
+    getAdminSiteSettings(),
+  ]);
+
+  // Sessions are in India, so "today" is Indian time, not the server's.
+  const todayIST = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const upcomingSlots = slots.filter((s) => s.appointment_date >= todayIST);
+
+  const contact = {
+    phone: settings?.phone,
+    whatsapp: settings?.whatsapp,
+    email: settings?.email,
+    location: settings?.location,
+  };
+  const whatsappHref = contact.whatsapp
+    ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent("Hi Asfan, I'd like to ask about a hijama session.")}`
+    : undefined;
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Navigation Header */}
+    <div className="flex min-h-screen flex-col">
       <Navbar />
-
-      {/* Main Single Page Content */}
       <main className="flex-1">
-        {/* 1. Hero Section */}
-        <Hero />
-
-        {/* 2. Trust Indicators */}
-        <TrustIndicators />
-
-        {/* 3. About Asfan */}
-        <About />
-
-        {/* 4. Understanding Cupping & Hijama */}
-        <UnderstandingCupping />
-
-        {/* 5. Session Process */}
-        <SessionProcess />
-
-        {/* 6. Services */}
-        <Services services={services} />
-
-        {/* 7. Hygiene and Care */}
-        <HygieneCare />
-
-        {/* 8. Certification */}
-        <Certification certification={certification} />
-
-        {/* 9. Availability and Booking (connected to live server data and actions) */}
-        <Booking availableSlots={slots} onRequestBooking={requestAppointment} />
-
-        {/* 10. FAQ */}
+        <Hero whatsappHref={whatsappHref} />
+        <About certification={certification} />
+        <Practice />
+        <Visit />
         <Faq faqs={faqs} />
-
-        {/* 11. Contact */}
-        <Contact contactInfo={siteSettings} />
+        <Booking availableSlots={upcomingSlots} onRequestBooking={requestAppointment} whatsappHref={whatsappHref} />
       </main>
-
-      {/* 12. Footer Section */}
-      <Footer contactInfo={siteSettings} />
+      <Footer contactInfo={contact} />
     </div>
   );
 }
