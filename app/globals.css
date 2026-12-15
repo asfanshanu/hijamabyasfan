@@ -12,20 +12,21 @@
   --font-heading: var(--font-serif);
   --font-mono: var(--font-geist-mono);
   
-  /* Old token names kept so existing admin pages pick up the new palette */
-  --color-warm-ivory: #F5F0E8;
-  --color-deep-olive: #1D1915;
-  --color-soft-sage: #E4DACB;
-  --color-charcoal: #1D1915;
-  --color-muted-gold: #9A4B2E;
-  --color-ivory: #F5F0E8;
-  --color-sand: #EDE5D8;
-  --color-ink: #1D1915;
-  --color-body: #4A433B;
-  --color-quiet: #6E655A;
-  --color-line: #DDD3C4;
-  --color-clay: #9A4B2E;
-  --color-clay-soft: #E0A889;
+  --color-warm-ivory: #F7F4EE;
+  --color-deep-olive: #3F4A3C;
+  --color-soft-sage: #A8B5A2;
+  --color-charcoal: #252525;
+  --color-muted-gold: #B69A67;
+
+  /* Names used by the admin pages, mapped onto the site palette above */
+  --color-ivory: #F7F4EE;
+  --color-sand: #ECE9DF;
+  --color-ink: #3F4A3C;
+  --color-body: #3F3F3F;
+  --color-quiet: #5A6258;
+  --color-line: #DCD7CA;
+  --color-clay: #B69A67;
+  --color-clay-soft: #D9C79F;
   
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -66,40 +67,40 @@
 }
 
 :root {
-  --font-sans: var(--font-manrope), "Segoe UI", Roboto, Arial, sans-serif;
-  --font-serif: var(--font-cormorant), Georgia, serif;
-  --background: #F5F0E8; /* Ivory */
-  --foreground: #1D1915; /* Ink */
-  --card: #FFFFFF;
-  --card-foreground: #1D1915;
-  --popover: #FFFFFF;
-  --popover-foreground: #1D1915;
-  --primary: #1D1915; /* Ink */
-  --primary-foreground: #F5F0E8;
-  --secondary: #EDE5D8; /* Sand */
-  --secondary-foreground: #1D1915;
-  --muted: #EDE5D8;
-  --muted-foreground: #6E655A;
-  --accent: #9A4B2E; /* Clay */
-  --accent-foreground: #FFFFFF;
+  --font-sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --background: #F7F4EE; /* Warm Ivory */
+  --foreground: #252525; /* Charcoal */
+  --card: #F7F4EE;
+  --card-foreground: #252525;
+  --popover: #F7F4EE;
+  --popover-foreground: #252525;
+  --primary: #3F4A3C; /* Deep Olive */
+  --primary-foreground: #F7F4EE;
+  --secondary: #A8B5A2; /* Soft Sage */
+  --secondary-foreground: #252525;
+  --muted: #ECE9DF; /* Darker Warm Ivory */
+  --muted-foreground: #5A6258;
+  --accent: #B69A67; /* Muted Gold */
+  --accent-foreground: #F7F4EE;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #DDD3C4;
-  --input: #DDD3C4;
-  --ring: #9A4B2E;
+  --border: #DCD7CA;
+  --input: #DCD7CA;
+  --ring: #3F4A3C;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.5rem;
-  --sidebar: #1D1915;
-  --sidebar-foreground: #F5F0E8;
-  --sidebar-primary: #9A4B2E;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(245, 240, 232, 0.08);
-  --sidebar-accent-foreground: #F5F0E8;
-  --sidebar-border: #3D3630;
-  --sidebar-ring: #9A4B2E;
+  --sidebar: #3F4A3C;
+  --sidebar-foreground: #F7F4EE;
+  --sidebar-primary: #B69A67;
+  --sidebar-primary-foreground: #F7F4EE;
+  --sidebar-accent: rgba(247, 244, 238, 0.1);
+  --sidebar-accent-foreground: #F7F4EE;
+  --sidebar-border: rgba(247, 244, 238, 0.15);
+  --sidebar-ring: #B69A67;
 }
 
 .dark {
@@ -141,15 +142,9 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-clay selection:text-ivory;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-soft-sage selection:text-deep-olive;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif text-ink;
+    @apply font-serif tracking-tight text-deep-olive dark:text-soft-sage;
   }
-}
-@layer base {
-  summary { list-style: none; cursor: pointer; }
-  /* Cormorant's default old-style numbers make 0 look like "o" */
-  h1, h2, h3, h4, h5, h6, .font-serif { font-variant-numeric: lining-nums; }
-  summary::-webkit-details-marker { display: none; }
 }

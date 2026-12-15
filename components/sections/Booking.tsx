@@ -4,17 +4,30 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format, parseISO } from "date-fns";
-import Eyebrow from "./Eyebrow";
-import { formatTime } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { 
+  Calendar as CalendarIcon, 
+  Clock, 
+  User, 
+  FileText, 
+  AlertCircle, 
+  CheckCircle2, 
+  ChevronRight 
+} from "lucide-react";
+import { format, isBefore, startOfDay } from "date-fns";
 
+// Definition of Booking Schemas
 const bookingSchema = z.object({
-  fullName: z.string().trim().min(2, "Please enter your name"),
-  phoneNumber: z.string().regex(/^[6-9]\d{9}$/, "Enter a 10-digit mobile number"),
-  age: z.string().optional().refine((val) => !val || (parseInt(val, 10) >= 12 && parseInt(val, 10) <= 100), {
+  fullName: z.string().min(2, "Name must be at least 2 characters"),
+  phoneNumber: z.string().regex(/^[6-9]\d{9}$/, "Please enter a valid 10-digit Indian phone number starting with 6-9"),
+  age: z.string().optional().refine(val => !val || (parseInt(val, 10) >= 12 && parseInt(val, 10) <= 100), {
     message: "Age must be between 12 and 100",
   }),
-  sessionNote: z.string().max(300, "Keep it under 300 characters").optional(),
+  sessionNote: z.string().max(300, "Notes must be under 300 characters").optional(),
 });
 
 type BookingFormValues = z.infer<typeof bookingSchema>;
@@ -29,179 +42,347 @@ export interface TimeSlot {
 
 interface BookingProps {
   availableSlots?: TimeSlot[];
-  onRequestBooking: (values: BookingFormValues & { slotId: string }) => Promise<{ success: boolean; message?: string }>;
-  whatsappHref?: string;
+  onRequestBooking?: (values: BookingFormValues & { slotId: string }) => Promise<{ success: boolean; message?: string }>;
 }
 
-const inputClass =
-  "w-full rounded-[10px] border border-line bg-white px-3.5 py-3 text-base font-normal text-ink outline-none focus:border-clay focus:ring-2 focus:ring-clay/20";
+export default function Booking({ availableSlots = [], onRequestBooking }: BookingProps) {
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [step, setStep] = useState<1 | 2>(1); // 1: Date & Time, 2: Patient Form
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-export default function Booking({ availableSlots = [], onRequestBooking, whatsappHref }: BookingProps) {
-  const [taken, setTaken] = useState<string[]>([]);
-  const slots = availableSlots.filter((s) => s.status === "available" && !taken.includes(s.id));
-  const dates = [...new Set(slots.map((s) => s.appointment_date))].sort();
+  const formattedDate = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "";
 
-  const [pickedDate, setPickedDate] = useState<string | null>(null);
-  const [slotId, setSlotId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const dateSlots = availableSlots.filter(slot => slot.appointment_date === formattedDate);
 
-  const date = pickedDate && dates.includes(pickedDate) ? pickedDate : dates[0];
-  const times = slots.filter((s) => s.appointment_date === date).sort((a, b) => a.start_time.localeCompare(b.start_time));
-  const slot = times.find((s) => s.id === slotId) ?? null;
+  const activeAvailableSlots = dateSlots.filter(slot => slot.status === "available");
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
-  } = useForm<BookingFormValues>({ resolver: zodResolver(bookingSchema) });
+    formState: { errors },
+  } = useForm<BookingFormValues>({
+    resolver: zodResolver(bookingSchema),
+    defaultValues: {
+      fullName: "",
+      phoneNumber: "",
+      age: "",
+      sessionNote: "",
+    },
+  });
 
-  const onSubmit = async (values: BookingFormValues) => {
-    if (!slot) return;
-    setError(null);
-    try {
-      const res = await onRequestBooking({ ...values, slotId: slot.id });
-      if (!res.success) {
-        setError(res.message || "Something went wrong. Please try another time.");
-        return;
-      }
-      setDone(`${format(parseISO(slot.appointment_date), "EEEE d MMM")} at ${formatTime(slot.start_time)}`);
-      setTaken((t) => [...t, slot.id]);
-      setSlotId(null);
-      reset();
-    } catch {
-      setError("Could not send your request. Please check your connection and try again.");
+  const handleDateChange = (date: Date | undefined) => {
+    setSelectedDate(date);
+    setSelectedSlotId(null);
+    setStep(1);
+  };
+
+  const handleNextStep = () => {
+    if (selectedSlotId) {
+      setStep(2);
     }
   };
 
-  return (
-    <section id="book" className="scroll-mt-4 bg-ink text-ivory">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap gap-x-20 gap-y-14 px-6 pb-20 pt-24 md:px-10 md:pb-24 md:pt-[120px]">
-        <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-7">
-          <Eyebrow className="!text-clay-soft">Book</Eyebrow>
-          <h2 className="text-6xl font-medium leading-[0.98] text-ivory md:text-[76px]">
-            Ready when <em className="text-clay-soft">you</em> are.
-          </h2>
-          <p className="max-w-[420px] text-[#C9BFB1]">
-            Choose a day and time. You&apos;ll get a confirmation once Asfan approves it.
-            {whatsappHref && (
-              <>
-                {" "}Prefer to talk first?{" "}
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-ivory underline underline-offset-4 hover:text-clay-soft">
-                  Message on WhatsApp
-                </a>
-                .
-              </>
-            )}
-          </p>
+  const onFormSubmit = async (data: BookingFormValues) => {
+    if (!selectedSlotId) return;
+    setIsSubmitting(true);
+    setErrorMessage(null);
 
-          {dates.length === 0 ? (
-            <p className="rounded-[14px] border border-[#3D3630] p-6 text-[#C9BFB1]">
-              No open times right now. New times are added every week. Please check back soon or send a message.
-            </p>
-          ) : (
-            <>
-              <fieldset className="flex flex-col gap-3">
-                <legend className="mb-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#A79C8E]">Day</legend>
-                <div className="flex flex-wrap gap-2.5">
-                  {dates.map((d) => {
-                    const day = parseISO(d);
-                    const on = d === date;
-                    return (
-                      <button
-                        key={d}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => { setPickedDate(d); setSlotId(null); }}
-                        className={`flex min-h-[76px] w-[72px] flex-col items-center justify-center rounded-xl leading-tight transition-colors ${
-                          on ? "bg-ivory text-ink" : "border border-[#3D3630] hover:border-ivory"
-                        }`}
-                      >
-                        <span className="text-xs">{format(day, "EEE")}</span>
-                        <span className="text-[22px] font-semibold">{format(day, "d")}</span>
-                        <span className="text-[11px] opacity-70">{format(day, "MMM")}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend className="mb-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#A79C8E]">Time</legend>
-                <div className="flex flex-wrap gap-2.5">
-                  {times.map((s) => {
-                    const on = s.id === slotId;
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => { setSlotId(s.id); setDone(null); setError(null); }}
-                        className={`min-h-11 rounded-full px-5 text-[15px] transition-colors ${
-                          on ? "bg-ivory text-ink" : "border border-[#3D3630] hover:border-ivory"
-                        }`}
-                      >
-                        {formatTime(s.start_time)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            </>
-          )}
+    try {
+      if (onRequestBooking) {
+        const res = await onRequestBooking({ ...data, slotId: selectedSlotId });
+        if (res.success) {
+          setSuccessMessage(res.message || "Your appointment request has been received. Your appointment is confirmed only after approval.");
+          reset();
+          setSelectedSlotId(null);
+          setStep(1);
+        } else {
+          setErrorMessage(res.message || "Could not send your request. Please try again.");
+        }
+      } else {
+        // Fallback simulate submission for preview
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setSuccessMessage("Your appointment request has been received. Your appointment is confirmed only after approval.");
+        reset();
+        setSelectedSlotId(null);
+        setStep(1);
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMessage("Could not send your request. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Format TIME string (HH:MM:SS) to standard readable AM/PM format
+  const formatTime = (timeStr: string) => {
+    const [hours, minutes] = timeStr.split(":");
+    let hr = parseInt(hours, 10);
+    const ampm = hr >= 12 ? "PM" : "AM";
+    hr = hr % 12;
+    hr = hr ? hr : 12; // 0 should be 12
+    return `${hr}:${minutes} ${ampm}`;
+  };
+
+  const selectedSlotInfo = dateSlots.find(s => s.id === selectedSlotId);
+
+  return (
+    <section id="availability" className="py-20 md:py-28 bg-background scroll-mt-20">
+      <div className="mx-auto max-w-7xl px-6 md:px-12">
+        
+        <div className="max-w-3xl mx-auto text-center space-y-6 mb-16">
+          <span className="text-xs uppercase tracking-[0.2em] font-semibold text-muted-gold">
+            Calendar & Booking
+          </span>
+          <h2 className="text-4xl md:text-5xl font-serif text-deep-olive dark:text-soft-sage">
+            Schedule a Session
+          </h2>
+          <p className="text-base text-foreground/80 leading-relaxed font-sans">
+            Choose your date and time below to request a session. No user account is required to complete your booking.
+          </p>
         </div>
 
-        <div className="min-w-0 flex-[1_1_380px] self-start rounded-[20px] bg-ivory p-8 text-ink md:p-10">
-          {done ? (
-            <div className="flex flex-col gap-4" role="status">
-              <h3 className="text-[30px] font-semibold leading-tight">Request sent</h3>
-              <p className="text-body">
-                Your request for <strong className="font-semibold text-ink">{done}</strong>{" "}has been received. It&apos;s confirmed once Asfan approves it. You&apos;ll hear back on your phone.
+        {errorMessage && (
+          <div role="alert" className="max-w-3xl mx-auto mb-8 p-5 rounded-2xl bg-destructive/10 border border-destructive/20 text-sm font-semibold text-destructive">
+            {errorMessage}
+          </div>
+        )}
+
+        {/* Success Alert Dialog overlay/banner */}
+        {successMessage && (
+          <div className="max-w-3xl mx-auto mb-8 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/30 flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
+            <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="space-y-2">
+              <h4 className="font-bold text-emerald-900 dark:text-emerald-200 text-base">
+                Request Submitted Successfully
+              </h4>
+              <p className="text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                {successMessage}
               </p>
-              <button type="button" onClick={() => setDone(null)} className="self-start font-semibold text-clay hover:underline">
-                Book another time
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
-              <h3 className="text-[30px] font-semibold leading-tight">
-                {slot ? `${format(parseISO(slot.appointment_date), "EEEE d MMM")} · ${formatTime(slot.start_time)}` : "Pick a time first"}
-              </h3>
-              <Field label="Full name" error={errors.fullName?.message}>
-                <input className={inputClass} autoComplete="name" {...register("fullName")} />
-              </Field>
-              <Field label="Phone number (WhatsApp)" error={errors.phoneNumber?.message}>
-                <input className={inputClass} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile" {...register("phoneNumber")} />
-              </Field>
-              <Field label="Age (optional)" error={errors.age?.message}>
-                <input className={inputClass} type="number" inputMode="numeric" {...register("age")} />
-              </Field>
-              <Field label="Anything I should know? (optional)" error={errors.sessionNote?.message}>
-                <textarea className={`${inputClass} min-h-[84px]`} {...register("sessionNote")} />
-              </Field>
-              <p className="text-xs text-quiet">Please don&apos;t share medical records or ID. Only what&apos;s needed to book.</p>
-              {error && <p className="rounded-[10px] bg-[#F3E1D7] px-3.5 py-3 text-sm font-medium text-[#8A3F24]" role="alert">{error}</p>}
-              <button
-                type="submit"
-                disabled={!slot || isSubmitting}
-                className="min-h-[52px] rounded-full bg-clay px-7 font-semibold text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
+              <Button 
+                variant="link" 
+                className="text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 p-0 h-auto text-xs underline font-bold"
+                onClick={() => setSuccessMessage(null)}
               >
-                {isSubmitting ? "Sending…" : "Request appointment"}
-              </button>
-            </form>
-          )}
+                Book another appointment
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start bg-muted/20 border border-border/80 rounded-[2rem] p-6 md:p-10">
+          
+          {/* Step 1 Left Panel: Calendar Selection */}
+          <div className="lg:col-span-6 flex flex-col items-center justify-center space-y-4">
+            <h3 className="font-sans font-semibold text-base text-deep-olive dark:text-soft-sage flex items-center gap-2 self-start pl-2">
+              <CalendarIcon className="h-5 w-5" />
+              1. Select Appointment Date
+            </h3>
+            <div className="bg-background border border-border/80 rounded-2xl p-4 shadow-sm w-full flex justify-center">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={handleDateChange}
+                disabled={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
+                className="w-full flex justify-center"
+              />
+            </div>
+          </div>
+
+          {/* Right Panel: Time Slot & Form Wizard */}
+          <div className="lg:col-span-6 space-y-6">
+            
+            {step === 1 ? (
+              <div className="space-y-6">
+                <h3 className="font-sans font-semibold text-base text-deep-olive dark:text-soft-sage flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  2. Select Available Time Slot
+                </h3>
+                
+                {selectedDate ? (
+                  <div className="space-y-4">
+                    <p className="text-xs text-foreground/70">
+                      Showing availability for <strong className="text-deep-olive">{format(selectedDate, "EEEE, MMMM d, yyyy")}</strong>:
+                    </p>
+                    
+                    {activeAvailableSlots.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-3">
+                        {dateSlots.map((slot) => {
+                          const isBooked = slot.status !== "available";
+                          const isSelected = selectedSlotId === slot.id;
+                          
+                          return (
+                            <button
+                              key={slot.id}
+                              disabled={isBooked}
+                              onClick={() => setSelectedSlotId(slot.id)}
+                              className={`py-4 px-4 rounded-xl border text-sm font-medium transition-all flex flex-col items-center justify-center gap-1 ${
+                                isBooked
+                                  ? "bg-muted text-foreground/40 border-border/40 cursor-not-allowed"
+                                  : isSelected
+                                  ? "bg-deep-olive text-warm-ivory border-deep-olive shadow-sm"
+                                  : "bg-background text-foreground border-border hover:border-deep-olive hover:bg-muted/10"
+                              }`}
+                            >
+                              <span>{formatTime(slot.start_time)}</span>
+                              <span className="text-[10px] uppercase tracking-wider opacity-85">
+                                {isBooked ? "Unavailable" : "Available"}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="p-8 text-center rounded-xl bg-background border border-dashed border-border flex flex-col items-center justify-center space-y-3">
+                        <AlertCircle className="h-8 w-8 text-muted-foreground" />
+                        <p className="text-sm font-medium text-foreground/80">
+                          No available time slots on this date.
+                        </p>
+                        <p className="text-xs text-foreground/60">
+                          Please select another day on the calendar.
+                        </p>
+                      </div>
+                    )}
+
+                    {selectedSlotId && (
+                      <Button 
+                        onClick={handleNextStep}
+                        className="w-full rounded-full py-6 mt-4 text-base font-semibold group flex items-center justify-center gap-2"
+                      >
+                        Provide Booking Details
+                        <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </Button>
+                    )}
+
+                  </div>
+                ) : (
+                  <p className="text-sm text-foreground/60 italic">Please select a date on the calendar first.</p>
+                )}
+              </div>
+            ) : (
+              // Step 2 Form Panel
+              <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-5 animate-in fade-in duration-300">
+                <div className="flex items-center justify-between border-b border-border/80 pb-2">
+                  <h3 className="font-sans font-bold text-base text-deep-olive dark:text-soft-sage flex items-center gap-2">
+                    <User className="h-5 w-5" />
+                    3. Contact & Session Details
+                  </h3>
+                  <button 
+                    type="button" 
+                    onClick={() => setStep(1)}
+                    className="text-xs text-muted-gold font-bold hover:underline"
+                  >
+                    Change Time
+                  </button>
+                </div>
+
+                <div className="bg-background rounded-xl border border-border/50 p-4 text-xs space-y-1 font-medium">
+                  <p className="text-foreground/70">Selected Session:</p>
+                  <p className="text-deep-olive dark:text-soft-sage text-sm font-semibold">
+                    {selectedDate && format(selectedDate, "EEEE, MMMM d, yyyy")}
+                    {selectedSlotInfo && ` @ ${formatTime(selectedSlotInfo.start_time)}`}
+                  </p>
+                </div>
+
+                {/* Input Full Name */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Full Name
+                  </Label>
+                  <Input
+                    id="fullName"
+                    placeholder="Enter your name"
+                    className="rounded-xl h-11 bg-background"
+                    {...register("fullName")}
+                  />
+                  {errors.fullName && (
+                    <p className="text-xs font-bold text-destructive flex items-center gap-1">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      {errors.fullName.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Input Phone */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="phoneNumber" className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Phone Number (WhatsApp)
+                  </Label>
+                  <Input
+                    id="phoneNumber"
+                    placeholder="10-digit mobile number"
+                    type="tel"
+                    className="rounded-xl h-11 bg-background"
+                    {...register("phoneNumber")}
+                  />
+                  {errors.phoneNumber && (
+                    <p className="text-xs font-bold text-destructive flex items-center gap-1">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      {errors.phoneNumber.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Input Age */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="age" className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1">
+                    Age <span className="text-[10px] text-foreground/50 lowercase font-normal">(optional)</span>
+                  </Label>
+                  <Input
+                    id="age"
+                    placeholder="Enter your age"
+                    type="number"
+                    className="rounded-xl h-11 bg-background"
+                    {...register("age")}
+                  />
+                  {errors.age && (
+                    <p className="text-xs font-bold text-destructive flex items-center gap-1">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      {errors.age.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Optional Note & Privacy Warning */}
+                <div className="space-y-2">
+                  <Label htmlFor="sessionNote" className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1">
+                    Session Note <span className="text-[10px] text-foreground/50 lowercase font-normal">(optional)</span>
+                  </Label>
+                  <Textarea
+                    id="sessionNote"
+                    placeholder="Briefly mention session goals or comfort preferences..."
+                    className="rounded-xl min-h-[80px] bg-background"
+                    {...register("sessionNote")}
+                  />
+                  
+                  {/* Privacy Notice Box */}
+                  <div className="rounded-xl bg-amber-50/50 border border-amber-200/50 dark:bg-amber-950/10 dark:border-amber-900/20 p-3.5 flex gap-2.5 text-[11px] text-foreground/75 leading-normal">
+                    <FileText className="h-4.5 w-4.5 shrink-0 text-amber-700/80 dark:text-amber-400" />
+                    <p>
+                      <strong>Privacy Notice:</strong> Please do not submit medical prescriptions, medical records, or government ID cards. We only collect details necessary for appointment scheduling.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Submit Booking */}
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="w-full rounded-full py-6 text-base font-semibold"
+                >
+                  {isSubmitting ? "Submitting Request..." : "Request Appointment"}
+                </Button>
+              </form>
+            )}
+
+          </div>
+
         </div>
       </div>
     </section>
-  );
-}
-
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-body">
-      {label}
-      {children}
-      {error && <span className="font-medium text-[#8A3F24]">{error}</span>}
-    </label>
   );
 }
