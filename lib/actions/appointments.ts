@@ -104,6 +104,7 @@ export async function getPublicAvailableSlots() {
       .from("availability_slots")
       .select("*")
       .eq("status", "available")
+      .gte("appointment_date", new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()))
       .order("appointment_date")
       .order("start_time");
 

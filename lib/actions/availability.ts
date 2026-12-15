@@ -126,7 +126,7 @@ export async function deleteAvailabilitySlot(slotId: string) {
       .from("appointments")
       .select("id, status, full_name")
       .eq("appointment_slot_id", slotId)
-      .in("status", ["pending", "confirmed"]);
+      .in("status", ["pending", "confirmed", "rescheduled", "completed"]);
 
     if (checkError) {
       return { success: false, message: checkError.message };
