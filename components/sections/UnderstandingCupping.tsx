@@ -42,17 +42,11 @@ export default function UnderstandingCupping() {
             <p>
               Hijama, also known as wet cupping, is a specific form of cupping. The process usually begins with controlled suction, followed by small superficial incisions on the skin. The cups are then reapplied, allowing a small amount of blood to be drawn into the cup. This is the main difference between Hijama and dry cupping.
             </p>
-            <p>
-              Dry cupping does not involve incisions or blood removal, while Hijama involves a controlled wet cupping process. Because Hijama involves the skin, careful hygiene, clean equipment, and responsible practice are important.
-            </p>
-            <p>
-              At Hijama by Shanu, we believe clients should understand the process before beginning a session. Our approach focuses on clear education, client comfort, cleanliness, and responsible care.
-            </p>
           </div>
         </div>
 
         {/* Core Principles */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+        <div className="stagger lift grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
           {principles.map((item, idx) => {
             const Icon = item.icon;
             return (
@@ -75,7 +69,7 @@ export default function UnderstandingCupping() {
         </div>
 
         {/* Visual Gallery */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+        <div className="stagger grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
           <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-border shadow-sm group">
             <Image 
               src="/cupping_session_view.png" 

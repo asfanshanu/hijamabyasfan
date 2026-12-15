@@ -27,7 +27,7 @@ export default function TrustIndicators() {
   return (
     <section className="bg-muted/40 border-y border-border/80 py-10 md:py-16">
       <div className="mx-auto max-w-7xl px-6 md:px-12">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="stagger grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {indicators.map((item, index) => {
             const Icon = item.icon;
             return (

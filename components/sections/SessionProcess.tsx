@@ -38,7 +38,7 @@ export default function SessionProcess() {
         </div>
 
         {/* Visual Timeline Layout */}
-        <div className="relative grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-4 lg:gap-8">
+        <div className="stagger relative grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-4 lg:gap-8">
           {/* Connecting line for desktop */}
           <div className="hidden md:block absolute top-[45px] left-[10%] right-[10%] h-[1px] bg-border z-0" />
 

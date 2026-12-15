@@ -5,12 +5,12 @@ import About from "@/components/sections/About";
 import UnderstandingCupping from "@/components/sections/UnderstandingCupping";
 import SessionProcess from "@/components/sections/SessionProcess";
 import Services from "@/components/sections/Services";
-import HygieneCare from "@/components/sections/HygieneCare";
 import Certification from "@/components/sections/Certification";
 import Booking from "@/components/sections/Booking";
 import Faq from "@/components/sections/Faq";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
+import Reveal from "@/components/motion/Reveal";
 import { getPublicAvailableSlots, requestAppointment } from "@/lib/actions/appointments";
 import { 
   getAdminServices, 
@@ -50,35 +50,15 @@ export default async function Home() {
         {/* 1. Hero Section */}
         <Hero />
 
-        {/* 2. Trust Indicators */}
-        <TrustIndicators />
-
-        {/* 3. About Asfan */}
-        <About />
-
-        {/* 4. Understanding Cupping & Hijama */}
-        <UnderstandingCupping />
-
-        {/* 5. Session Process */}
-        <SessionProcess />
-
-        {/* 6. Services */}
-        <Services services={services} />
-
-        {/* 7. Hygiene and Care */}
-        <HygieneCare />
-
-        {/* 8. Certification */}
-        <Certification certification={certification} />
-
-        {/* 9. Availability and Booking (connected to live server data and actions) */}
-        <Booking availableSlots={slots} onRequestBooking={requestAppointment} />
-
-        {/* 10. FAQ */}
-        <Faq faqs={faqs} />
-
-        {/* 11. Contact */}
-        <Contact contactInfo={siteSettings} />
+        <Reveal><TrustIndicators /></Reveal>
+        <Reveal><About /></Reveal>
+        <Reveal><Certification certification={certification} /></Reveal>
+        <Reveal><UnderstandingCupping /></Reveal>
+        <Reveal><SessionProcess /></Reveal>
+        <Reveal><Services services={services} /></Reveal>
+        <Reveal><Booking availableSlots={slots} onRequestBooking={requestAppointment} /></Reveal>
+        <Reveal><Faq faqs={faqs} /></Reveal>
+        <Reveal><Contact contactInfo={siteSettings} /></Reveal>
       </main>
 
       {/* 12. Footer Section */}

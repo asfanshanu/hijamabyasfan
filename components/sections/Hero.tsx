@@ -7,7 +7,7 @@ export default function Hero() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           
           {/* Hero Content Left */}
-          <div className="flex flex-col space-y-8 lg:col-span-7 animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <div className="hero-rise flex flex-col space-y-8 lg:col-span-7">
 
             <h1 className="text-5xl md:text-7xl font-serif text-deep-olive dark:text-soft-sage leading-[1.08] tracking-tight">
               Cupping care, <br />
@@ -21,7 +21,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row gap-4 pt-2">
               <a 
                 href="#availability" 
-                className="group/button inline-flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/80 h-12 px-8 text-base font-semibold whitespace-nowrap transition-all outline-none select-none cursor-pointer text-center"
+                className="group/button inline-flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/85 hover:-translate-y-0.5 hover:shadow-lg h-12 px-8 text-base font-semibold whitespace-nowrap transition-all outline-none select-none cursor-pointer text-center"
               >
                 Book an Appointment
               </a>
@@ -36,7 +36,7 @@ export default function Hero() {
           </div>
           
           {/* Hero Portrait Right */}
-          <div className="lg:col-span-5 flex justify-center animate-in fade-in slide-in-from-bottom-8 duration-900 delay-100">
+          <div className="hero-portrait lg:col-span-5 flex justify-center">
             <div className="relative w-full max-w-sm md:max-w-md aspect-square md:aspect-[4/5] rounded-[2rem] overflow-hidden border border-border/60 shadow-2xl group">
               <Image
                 src="/therapist_portrait.jpg"

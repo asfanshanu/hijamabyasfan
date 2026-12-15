@@ -137,15 +137,15 @@ export default function Services({ services }: ServicesProps) {
             Offered Services
           </span>
           <h2 className="text-4xl md:text-5xl font-serif text-deep-olive dark:text-soft-sage">
-            Therapy & Consulting Options
+            Types of Cupping
           </h2>
           <p className="text-base md:text-lg text-foreground/80 leading-relaxed font-sans">
-            Choose from general appointment bookings, dedicated scheduled sessions, or ask pre-session questions. All services focus on safety and traditional care.
+            Each session is planned around your comfort. Not sure which suits you? Ask before you book.
           </p>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="stagger lift grid grid-cols-1 md:grid-cols-3 gap-8">
           {activeServices.length > 0 ? (
             activeServices.map((service, idx) => {
               const Icon = getIcon(idx);
