@@ -187,7 +187,7 @@ export default function AdminServices() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 max-w-4xl">
+        <div className="rounded-xl bg-sand border border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink max-w-4xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>
@@ -214,7 +214,7 @@ export default function AdminServices() {
                     </h3>
                     <span className={`text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border ${
                       service.is_active 
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        ? "bg-sand text-ink border-line"
                         : "bg-zinc-50 text-zinc-500 border-zinc-200"
                     }`}>
                       {service.is_active ? "Active" : "Inactive"}
@@ -252,7 +252,7 @@ export default function AdminServices() {
                     variant="ghost"
                     size="icon"
                     onClick={() => service.id && handleDelete(service.id)}
-                    className="h-9 w-9 rounded-full text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                    className="h-9 w-9 rounded-full text-clay hover:text-clay hover:bg-[#F3E1D7]"
                     title="Delete Service"
                   >
                     <Trash2 className="h-4.5 w-4.5" />

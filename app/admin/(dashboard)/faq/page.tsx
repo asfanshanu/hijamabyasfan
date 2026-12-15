@@ -163,7 +163,7 @@ export default function AdminFaq() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border/60 pb-6">
         <div>
-          <h1 className="text-3xl font-serif text-deep-olive">FAQ Management</h1>
+          <h1 className="text-3xl font-serif text-deep-olive">FAQ</h1>
           <p className="text-sm text-foreground/70">
             Write, edit, and organize frequently asked questions to educate public visitors about cupping procedures.
           </p>
@@ -183,7 +183,7 @@ export default function AdminFaq() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 max-w-4xl">
+        <div className="rounded-xl bg-sand border border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink max-w-4xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>
@@ -210,7 +210,7 @@ export default function AdminFaq() {
                     </h3>
                     <span className={`text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border ${
                       faq.is_active 
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        ? "bg-sand text-ink border-line"
                         : "bg-zinc-50 text-zinc-500 border-zinc-200"
                     }`}>
                       {faq.is_active ? "Active" : "Inactive"}
@@ -245,7 +245,7 @@ export default function AdminFaq() {
                     variant="ghost"
                     size="icon"
                     onClick={() => faq.id && handleDelete(faq.id)}
-                    className="h-9 w-9 rounded-full text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                    className="h-9 w-9 rounded-full text-clay hover:text-clay hover:bg-[#F3E1D7]"
                     title="Delete FAQ"
                   >
                     <Trash2 className="h-4.5 w-4.5" />

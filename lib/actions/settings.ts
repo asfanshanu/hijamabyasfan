@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient, createPublicClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { isUsingDemo, readDemoDB, writeDemoDB } from "./db";
 import { revalidatePath } from "next/cache";
 import { getErrorMessage } from "@/lib/error";
@@ -13,7 +13,7 @@ export async function getAdminServices() {
   }
 
   try {
-    const supabase = createPublicClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from("services")
       .select("*")
@@ -131,7 +131,7 @@ export async function getAdminFaqs() {
   }
 
   try {
-    const supabase = createPublicClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from("faqs")
       .select("*")
@@ -247,10 +247,11 @@ export async function getAdminCertifications() {
   }
 
   try {
-    const supabase = createPublicClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from("certifications")
       .select("*")
+      .order("created_at")
       .limit(1);
 
     if (error) throw error;
@@ -333,7 +334,7 @@ export async function getAdminSiteSettings() {
   }
 
   try {
-    const supabase = createPublicClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from("site_settings")
       .select("*");

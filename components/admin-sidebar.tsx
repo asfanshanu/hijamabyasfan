@@ -9,6 +9,7 @@ const menuItems = [
   { label: "Today", href: "/admin" },
   { label: "Appointments", href: "/admin/appointments" },
   { label: "Time slots", href: "/admin/availability" },
+  { label: "Services", href: "/admin/services" },
   { label: "FAQ", href: "/admin/faq" },
   { label: "Certificate", href: "/admin/certification" },
   { label: "Contact details", href: "/admin/settings" },

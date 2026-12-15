@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Award, AlertCircle, CheckCircle2, Save } from "lucide-react";
 import Image from "next/image";
 import { getErrorMessage } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import { hasSupabaseConfig } from "@/lib/supabase/config";
 
 interface CertificationItem {
   id?: string;
@@ -33,6 +35,29 @@ export default function AdminCertification() {
   const [certificationYear, setCertificationYear] = useState(2025);
   const [certificateImageUrl, setCertificateImageUrl] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [uploading, setUploading] = useState(false);
+
+  const handleUpload = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg("Image must be under 5 MB.");
+      return;
+    }
+    setUploading(true);
+    setErrorMsg(null);
+    try {
+      const supabase = createClient();
+      const path = `certificates/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]+/g, "-")}`;
+      const { error } = await supabase.storage.from("site-media").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      setCertificateImageUrl(supabase.storage.from("site-media").getPublicUrl(path).data.publicUrl);
+      setSuccessMsg("Image uploaded. Click Save to publish it.");
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err, "Upload failed."));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const fetchCertification = useCallback(async () => {
     setLoading(true);
@@ -102,7 +127,7 @@ export default function AdminCertification() {
       
       {/* Header */}
       <div className="flex flex-col space-y-2 border-b border-border/60 pb-6">
-        <h1 className="text-3xl font-serif text-deep-olive">Certification Management</h1>
+        <h1 className="text-3xl font-serif text-deep-olive">Certificate</h1>
         <p className="text-sm text-foreground/70">
           Verify and update the professional certificate details displayed in the landing page trust section.
         </p>
@@ -117,7 +142,7 @@ export default function AdminCertification() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 max-w-4xl">
+        <div className="rounded-xl bg-sand border border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink max-w-4xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>
@@ -207,6 +232,21 @@ export default function AdminCertification() {
                 className="rounded-xl h-11 bg-background"
                 required
               />
+              {hasSupabaseConfig && (
+                <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-bold text-deep-olive hover:bg-muted/40">
+                  {uploading ? "Uploading…" : "Upload a new image"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="sr-only"
+                    disabled={uploading}
+                    onChange={(e) => {
+                      void handleUpload(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
             </div>
 
             {/* Submit */}
@@ -240,7 +280,7 @@ export default function AdminCertification() {
             )}
             
             <p className="text-[11px] text-foreground/60 leading-normal bg-muted/10 p-3.5 rounded-xl">
-              <strong>Tip:</strong> You can upload your credential document to Supabase Storage or add it directly to the <code>/public</code> directory, then write its file path (e.g. <code>/my_certificate.png</code>) above.
+              <strong>Tip:</strong> Upload a PNG, JPG or WebP (under 5 MB), then click Save. The homepage updates straight away.
             </p>
           </div>
 

@@ -83,7 +83,7 @@ export default function AdminSettings() {
       
       {/* Header */}
       <div className="flex flex-col space-y-2 border-b border-border/60 pb-6">
-        <h1 className="text-3xl font-serif text-deep-olive">Site Settings</h1>
+        <h1 className="text-3xl font-serif text-deep-olive">Contact details</h1>
         <p className="text-sm text-foreground/70">
           Configure general website information, contact phone numbers, and practice locations.
         </p>
@@ -98,7 +98,7 @@ export default function AdminSettings() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 max-w-3xl">
+        <div className="rounded-xl bg-sand border border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink max-w-3xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>

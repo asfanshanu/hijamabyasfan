@@ -119,7 +119,7 @@ export default function AdminAvailability() {
     <div className="p-6 md:p-10 space-y-8">
       {/* Header */}
       <div className="flex flex-col space-y-2 border-b border-border/60 pb-6">
-        <h1 className="text-3xl font-serif text-deep-olive">Availability Management</h1>
+        <h1 className="text-3xl font-serif text-deep-olive">Time slots</h1>
         <p className="text-sm text-foreground/70">
           Create, view, and remove available booking slots for Asfan Shanu&apos;s therapy sessions.
         </p>
@@ -134,7 +134,7 @@ export default function AdminAvailability() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/30 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 max-w-4xl">
+        <div className="rounded-xl bg-sand border border-line dark:bg-sand dark:border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink dark:text-clay-soft max-w-4xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>
@@ -227,8 +227,8 @@ export default function AdminAvailability() {
                         </span>
                         <span className={`text-[10px] font-bold uppercase tracking-wider w-fit px-2 py-0.5 rounded-full ${
                           isBooked 
-                            ? "bg-rose-50 text-rose-700 border border-rose-100" 
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-100"
+                            ? "bg-[#F3E1D7] text-clay border border-[#E9CDBD]" 
+                            : "bg-sand text-ink border border-line"
                         }`}>
                           {slot.status}
                         </span>
@@ -243,7 +243,7 @@ export default function AdminAvailability() {
                         className={`h-9 w-9 rounded-full ${
                           isBooked 
                             ? "text-foreground/30 cursor-not-allowed" 
-                            : "text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                            : "text-clay hover:text-clay hover:bg-[#F3E1D7]"
                         }`}
                         title={isBooked ? "Booked slots cannot be deleted" : "Delete Slot"}
                       >

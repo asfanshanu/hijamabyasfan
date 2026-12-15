@@ -48,3 +48,6 @@ node_modules/
 
 # local demo database (client data)
 .data/
+
+# Local Netlify folder
+.netlify

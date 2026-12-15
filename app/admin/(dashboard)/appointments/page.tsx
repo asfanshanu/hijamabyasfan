@@ -166,12 +166,12 @@ export default function AdminAppointments() {
   const getStatusClass = (status: AppointmentItem["status"]) => {
     switch (status) {
       case "pending":
-        return "bg-yellow-50 text-yellow-700 border-yellow-100";
+        return "bg-[#F3E1D7] text-[#8A3F24] border-[#E9CDBD]";
       case "confirmed":
       case "rescheduled":
-        return "bg-emerald-50 text-emerald-700 border-emerald-100";
+        return "bg-sand text-ink border-line";
       case "completed":
-        return "bg-blue-50 text-blue-700 border-blue-100";
+        return "bg-sand text-ink border-line";
       default:
         return "bg-zinc-50 text-zinc-600 border-zinc-200";
     }
@@ -181,7 +181,7 @@ export default function AdminAppointments() {
     <div className="p-6 md:p-10 space-y-8">
       {/* Header */}
       <div className="flex flex-col space-y-2 border-b border-border/60 pb-6">
-        <h1 className="text-3xl font-serif text-deep-olive">Appointments Management</h1>
+        <h1 className="text-3xl font-serif text-deep-olive">Appointments</h1>
         <p className="text-sm text-foreground/70">
           Review patient booking requests, confirm dates, reschedule slots, or log admin session notes.
         </p>
@@ -196,7 +196,7 @@ export default function AdminAppointments() {
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-2.5 text-xs font-bold text-emerald-800 max-w-5xl">
+        <div className="rounded-xl bg-sand border border-line p-4 flex items-start gap-2.5 text-xs font-bold text-ink max-w-5xl">
           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
           <p>{successMsg}</p>
         </div>
@@ -297,8 +297,8 @@ export default function AdminAppointments() {
                 )}
 
                 {appt.admin_note && (
-                  <div className="bg-amber-50/20 border border-amber-200/40 rounded-xl p-3 flex gap-2 items-start text-xs text-amber-900/90 leading-relaxed font-sans">
-                    <Edit3 className="h-4 w-4 text-amber-700/60 shrink-0 mt-0.5" />
+                  <div className="bg-[#F3E1D7] border border-[#E9CDBD] rounded-xl p-3 flex gap-2 items-start text-xs text-[#8A3F24] leading-relaxed font-sans">
+                    <Edit3 className="h-4 w-4 text-[#8A3F24] shrink-0 mt-0.5" />
                     <p>
                       <strong>Admin Note:</strong> {appt.admin_note}
                     </p>
@@ -335,7 +335,7 @@ export default function AdminAppointments() {
                           handleStatusChange(appt.id, "declined");
                         }
                       }}
-                      className="rounded-full text-rose-600 hover:text-rose-700 hover:bg-rose-50 font-medium px-4"
+                      className="rounded-full text-clay hover:text-clay hover:bg-[#F3E1D7] font-medium px-4"
                     >
                       Decline
                     </Button>
@@ -368,7 +368,7 @@ export default function AdminAppointments() {
                           handleStatusChange(appt.id, "cancelled");
                         }
                       }}
-                      className="rounded-full text-rose-600 hover:text-rose-700 hover:bg-rose-50 font-medium px-4"
+                      className="rounded-full text-clay hover:text-clay hover:bg-[#F3E1D7] font-medium px-4"
                     >
                       Cancel
                     </Button>
@@ -464,7 +464,7 @@ export default function AdminAppointments() {
                 </Select>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 text-xs text-amber-800">
+              <div className="p-4 rounded-xl bg-[#F3E1D7] border border-[#E9CDBD] text-xs text-[#8A3F24]">
                 No other available time slots exist in the database. Please register new availability first.
               </div>
             )}

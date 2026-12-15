@@ -14,22 +14,20 @@ export default async function AdminDashboardLayout({
   const isDemo = isUsingDemo() && cookieStore.get("demo_admin_session")?.value === "true";
 
   if (!isDemo) {
+    let status: "ok" | "signed-out" | "not-admin" = "signed-out";
     try {
       const supabase = await createClient();
       const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) {
-        redirect("/admin/login");
-      }
-
-      // Verify the authorized admin email configuration
-      const adminEmail = process.env.ADMIN_EMAIL || "asfan@example.com";
-      if (user.email !== adminEmail) {
-        redirect("/admin/login?error=unauthorized");
+      if (user) {
+        // Same rule the database uses: only accounts listed in admin_profiles are admins.
+        const { data: profile } = await supabase.from("admin_profiles").select("id").eq("id", user.id).maybeSingle();
+        status = profile ? "ok" : "not-admin";
       }
     } catch {
-      redirect("/admin/login");
+      status = "signed-out";
     }
+    if (status === "signed-out") redirect("/admin/login");
+    if (status === "not-admin") redirect("/admin/login?error=unauthorized");
   }
 
   return (

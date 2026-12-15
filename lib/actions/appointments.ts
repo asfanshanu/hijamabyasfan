@@ -56,62 +56,39 @@ export async function requestAppointment(data: {
   }
 
   try {
-    const supabase = await createClient();
+    // Visitors can't write tables directly; this database function checks the
+    // input, locks the slot and creates the request in one step.
+    const { error } = await createPublicClient().rpc("request_appointment", {
+      p_slot_id: data.slotId,
+      p_full_name: data.fullName,
+      p_phone: data.phoneNumber,
+      p_age: ageVal ?? null,
+      p_note: data.sessionNote || null,
+    });
 
-    // Check slot availability first
-    const { data: slot, error: slotError } = await supabase
-      .from("availability_slots")
-      .select("status")
-      .eq("id", data.slotId)
-      .single();
-
-    if (slotError || !slot) {
-      return { success: false, message: "Selected availability slot not found." };
+    if (error) {
+      const known: Record<string, string> = {
+        SLOT_UNAVAILABLE: "Sorry, that time was just taken. Please pick another.",
+        TOO_MANY_PENDING: "You already have requests waiting for approval. Asfan will get back to you soon.",
+        INVALID_PHONE: "Please enter a valid 10-digit mobile number.",
+        INVALID_NAME: "Please enter your name.",
+        INVALID_AGE: "Age must be between 12 and 100.",
+        NOTE_TOO_LONG: "Please keep the note under 300 characters.",
+      };
+      const code = Object.keys(known).find((k) => error.message.includes(k));
+      if (!code) console.error("request_appointment failed:", { message: error.message });
+      return { success: false, message: code ? known[code] : "Could not send your request. Please try again." };
     }
 
-    if (slot.status !== "available") {
-      return { success: false, message: "This time slot is no longer available." };
-    }
-
-    // Insert the appointment
-    const { error: insertError } = await supabase
-      .from("appointments")
-      .insert([
-        {
-          full_name: data.fullName,
-          phone_number: data.phoneNumber,
-          age: ageVal,
-          appointment_slot_id: data.slotId,
-          session_note: data.sessionNote,
-          status: "pending",
-        },
-      ]);
-
-    if (insertError) {
-      if (insertError.code === "23505") {
-        return { success: false, message: "This slot has already been requested." };
-      }
-      return { success: false, message: insertError.message };
-    }
-
-    // Lock the slot to reserved
-    await supabase
-      .from("availability_slots")
-      .update({ status: "reserved" })
-      .eq("id", data.slotId);
-
-    revalidatePath("/admin/appointments");
+    revalidatePath("/admin");
     revalidatePath("/");
-    return { 
-      success: true, 
-      message: "Your appointment request has been received. Your appointment is confirmed only after approval." 
+    return {
+      success: true,
+      message: "Your appointment request has been received. Your appointment is confirmed only after approval.",
     };
   } catch (err: unknown) {
-    const message = getErrorMessage(err);
-    console.error("Error in requestAppointment Server Action:", {
-      message,
-    });
-    return { success: false, message };
+    console.error("Error in requestAppointment Server Action:", { message: getErrorMessage(err) });
+    return { success: false, message: "Could not send your request. Please try again." };
   }
 }
 
@@ -127,6 +104,7 @@ export async function getPublicAvailableSlots() {
       .from("availability_slots")
       .select("*")
       .eq("status", "available")
+      .gte("appointment_date", new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()))
       .order("appointment_date")
       .order("start_time");
 
@@ -231,64 +209,19 @@ export async function updateAppointmentStatus(
   try {
     const supabase = await createClient();
 
-    // Check old slot reference first for rescheduling release
-    const { data: currentAppt, error: apptError } = await supabase
-      .from("appointments")
-      .select("appointment_slot_id")
-      .eq("id", apptId)
-      .single();
+    // Slot statuses follow automatically (database trigger sync_slot_status).
+    const changes: { status: typeof status; admin_note?: string; appointment_slot_id?: string } = { status };
+    if (adminNote !== undefined) changes.admin_note = adminNote;
+    if (status === "rescheduled" && newSlotId) changes.appointment_slot_id = newSlotId;
 
-    if (apptError || !currentAppt) {
-      return { success: false, message: "Appointment not found in database." };
+    const { data: updated, error } = await supabase.from("appointments").update(changes).eq("id", apptId).select("id");
+    if (error) {
+      return {
+        success: false,
+        message: error.code === "23505" ? "That time already has another booking." : error.message,
+      };
     }
-
-    const oldSlotId = currentAppt.appointment_slot_id;
-
-    if (status === "rescheduled" && newSlotId) {
-      // 1. Release old slot
-      if (oldSlotId) {
-        await supabase
-          .from("availability_slots")
-          .update({ status: "available" })
-          .eq("id", oldSlotId);
-      }
-
-      // 2. Lock new slot
-      await supabase
-        .from("availability_slots")
-        .update({ status: "booked" })
-        .eq("id", newSlotId);
-
-      // 3. Update appointment to new slot and set status
-      const { error } = await supabase
-        .from("appointments")
-        .update({
-          appointment_slot_id: newSlotId,
-          status: "rescheduled",
-          admin_note: adminNote,
-        })
-        .eq("id", apptId);
-
-      if (error) return { success: false, message: error.message };
-    } else {
-      // Standard status updates. Note: RLS & triggers handles slot status sync for confirm/decline/cancel.
-      const { error } = await supabase
-        .from("appointments")
-        .update({
-          status,
-          admin_note: adminNote,
-        })
-        .eq("id", apptId);
-
-      if (error) return { success: false, message: error.message };
-
-      // Manual fallback slot sync if trigger not working/deployed
-      if (status === "confirmed" && oldSlotId) {
-        await supabase.from("availability_slots").update({ status: "booked" }).eq("id", oldSlotId);
-      } else if ((status === "declined" || status === "cancelled") && oldSlotId) {
-        await supabase.from("availability_slots").update({ status: "available" }).eq("id", oldSlotId);
-      }
-    }
+    if (!updated?.length) return { success: false, message: "Appointment not found." };
 
     revalidatePath("/admin/appointments");
     revalidatePath("/");
